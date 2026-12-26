@@ -19,14 +19,14 @@ const TOOLS = [
   {
     name: "redact_pii",
     description:
-      "Locally scrub sensitive PII & secrets (emails, US SSNs, Luhn-valid credit cards, EU IBANs, phone numbers, AWS/OpenAI/Stripe/GitHub API keys) before sharing text with external services. Zero network calls. Web UI: https://ddukkit.com/files/pii-text-redactor/",
+      "Locally scrub sensitive PII & secrets (emails, US SSNs, Luhn-valid credit cards, ISO 13616 Mod-97 EU IBANs, phone numbers, AWS/OpenAI/Stripe/GitHub API keys) from raw text OR directly from a local filePath on disk before sharing with external services. Zero network calls. Web UI: https://ddukkit.com/files/pii-text-redactor/",
     inputSchema: {
       type: "object",
       properties: {
-        text: { type: "string", description: "Raw text to sanitize locally" },
+        text: { type: "string", description: "Raw text to sanitize locally (optional if filePath is provided)" },
+        filePath: { type: "string", description: "Optional local file path to read and redact directly on disk without pasting secrets into chat" },
         style: { type: "string", enum: ["placeholder", "solid"], default: "placeholder" },
       },
-      required: ["text"],
     },
   },
   {
@@ -113,6 +113,25 @@ function ibanOk(raw) {
   return rem === 1;
 }
 
+function decodeXmlEntities(s) {
+  return String(s || "")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(parseInt(dec, 10)));
+}
+
+function escapeIcsText(s) {
+  return String(s || "")
+    .replace(/\\/g, "\\\\")
+    .replace(/;/g, "\\;")
+    .replace(/,/g, "\\,")
+    .replace(/\r\n|\r|\n/g, "\\n");
+}
+
 function runTool(name, args = {}) {
   if (name === "redact_pii") {
     const counts = {};
@@ -121,7 +140,8 @@ function runTool(name, args = {}) {
       counts[t] = (counts[t] || 0) + 1;
       return solid ? "█".repeat(Math.min(12, Math.max(6, m.length))) : `[${t}_${counts[t]}]`;
     };
-    let out = String(args.text || "");
+    const sourceText = args.filePath ? readFileSync(String(args.filePath), "utf8") : String(args.text || "");
+    let out = sourceText;
     // API keys & tokens: OpenAI (sk-), Stripe (sk_live_/sk_test_/rk_live_/pk_live_), AWS (AKIA/ASIA), GitHub (ghp_/gho_/ghs_/github_pat_)
     out = out.replace(
       /\b((?:sk|rk|pk)_(?:live|test)_[A-Za-z0-9]{16,}|sk-(?:proj-|live-|test-)?[A-Za-z0-9_-]{20,}|(?:AKIA|ASIA)[0-9A-Z]{16}|(?:ghp|gho|ghs)_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{22,})\b/g,
@@ -163,7 +183,7 @@ function runTool(name, args = {}) {
       const tag = (k) => (new RegExp(`<${k}>([^<\\r\\n]+)`, "i").exec(seg)?.[1] || "").trim();
       const dt = tag("DTPOSTED");
       const date = dt.length >= 8 ? `${dt.slice(0, 4)}-${dt.slice(4, 6)}-${dt.slice(6, 8)}` : dt;
-      const desc = (tag("NAME") || tag("MEMO") || "Transaction").replace(/"/g, '""');
+      const desc = decodeXmlEntities(tag("NAME") || tag("MEMO") || "Transaction").replace(/"/g, '""');
       const amt = (parseFloat(tag("TRNAMT") || "0") || 0).toFixed(2);
       rows.push(`${date},"${desc}",${amt}`);
     }
@@ -197,7 +217,7 @@ function runTool(name, args = {}) {
     const s = new Date(args.startIso);
     const e = new Date(s.getTime() + (Number(args.durationMinutes) || 45) * 60000);
     const f = (d) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
-    return `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//VaultFile MCP//ddukkit.com//EN\r\nBEGIN:VEVENT\r\nUID:vf-${Date.now()}@ddukkit.com\r\nDTSTAMP:${f(new Date())}\r\nDTSTART:${f(s)}\r\nDTEND:${f(e)}\r\nSUMMARY:${args.title}\r\nLOCATION:${args.location || ""}\r\nDESCRIPTION:${args.description || ""}\r\nEND:VEVENT\r\nEND:VCALENDAR`;
+    return `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//VaultFile MCP//ddukkit.com//EN\r\nBEGIN:VEVENT\r\nUID:vf-${Date.now()}@ddukkit.com\r\nDTSTAMP:${f(new Date())}\r\nDTSTART:${f(s)}\r\nDTEND:${f(e)}\r\nSUMMARY:${escapeIcsText(args.title)}\r\nLOCATION:${escapeIcsText(args.location || "")}\r\nDESCRIPTION:${escapeIcsText(args.description || "")}\r\nEND:VEVENT\r\nEND:VCALENDAR`;
   }
 
   throw new Error(`Unknown tool: ${name}`);
