@@ -5,6 +5,7 @@
 [![Live Web Studio](https://img.shields.io/badge/Live_Web_Tools-52_Zero--Upload_Tools-10b981?style=for-the-badge)](https://ddukkit.com/files/)
 [![10 Languages](https://img.shields.io/badge/Languages-10_Locales_733_Pages-4f46e5?style=for-the-badge)](https://ddukkit.com/files/global-hub/)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-0_npm_deps-0ea5e9?style=for-the-badge)](./package.json)
+[![CI](https://github.com/yonggunyoung/vaultfile-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/yonggunyoung/vaultfile-mcp/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-334155?style=for-the-badge)](./LICENSE)
 
 [![VaultFile MCP server](https://glama.ai/mcp/servers/yonggunyoung/vaultfile-mcp/badges/score.svg)](https://glama.ai/mcp/servers/yonggunyoung/vaultfile-mcp)

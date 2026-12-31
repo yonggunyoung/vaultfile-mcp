@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Node ${{ matrix.node }} Unit Tests & Metadata Check
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Validate JSON metadata manifests
+        run: |
+          node -e "for (const f of ['package.json','glama.json','server.json']) JSON.parse(require('fs').readFileSync(f,'utf8')); console.log('Metadata JSON valid');"
+      - name: Run zero-dependency MCP test suite
+        run: npm test
+
+  docker-smoke:
+    name: Docker Container MCP Smoke Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build container image
+        run: docker build -t vaultfile-mcp:ci .
+      - name: Verify stdio JSON-RPC tools/list inside non-root container
+        run: |
+          OUTPUT=$(printf '{"jsonrpc":"2.0","id":1,"method":"tools/list"}\n' | docker run -i --rm vaultfile-mcp:ci)
+          echo "$OUTPUT" | grep -q '"redact_pii"'
+          echo "$OUTPUT" | grep -q '"create_ics_invite"'
+          echo "Docker MCP stdio smoke test passed."

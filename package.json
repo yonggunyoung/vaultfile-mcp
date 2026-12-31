@@ -11,6 +11,14 @@
   "bin": {
     "vaultfile-mcp": "./index.mjs"
   },
+  "scripts": {
+    "test": "node --test test.mjs"
+  },
+  "files": [
+    "index.mjs",
+    "LICENSE",
+    "README.md"
+  ],
   "keywords": ["mcp", "mcp-server", "claude-code", "cursor", "antigravity", "pii-redaction", "privacy", "ofx", "csv", "srt", "ics", "zero-upload"],
   "license": "MIT",
   "engines": {
