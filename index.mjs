@@ -248,7 +248,7 @@ rl.on("line", (line) => {
     send({
       protocolVersion: "2024-11-05",
       capabilities: { tools: {} },
-      serverInfo: { name: "vaultfile-mcp", version: "1.1.3" },
+      serverInfo: { name: "vaultfile-mcp", version: "1.1.4" },
     });
   } else if (req.method === "tools/list") {
     send({ tools: TOOLS });

@@ -1,4 +1,4 @@
-﻿# 🛡️ VaultFile MCP (`vaultfile-mcp`)
+# 🛡️ VaultFile MCP (`vaultfile-mcp`)
 
 > **Zero-upload local privacy & file utility MCP Server for AI Coding Agents** — official open-source companion to **[VaultFile by ddukkit (https://ddukkit.com/files/)](https://ddukkit.com/files/)** (52 100% browser-executed file tools in 10 languages with 0 bytes uploaded).
 
