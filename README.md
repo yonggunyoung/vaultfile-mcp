@@ -14,11 +14,11 @@
 
 ---
 
-## ⚡ 1-Command Install (Zero npm Dependencies · Node.js 20+ · npm 10+ Verified)
+## ⚡ 1-Command Install (`v1.1.4` · Glama Rated A · Zero npm Dependencies · Node.js 20+ · Non-Root Docker Verified)
 
 ### Claude Code (Commit-Pinned Tarball — Works on npm 10+ Without Local `git`)
 ```bash
-claude mcp add vaultfile -- npx -y --package=https://github.com/yonggunyoung/vaultfile-mcp/archive/2bfaa0d1f707839d6c9d28e215e9772f63d76fa9.tar.gz vaultfile-mcp
+claude mcp add vaultfile -- npx -y --package=https://github.com/yonggunyoung/vaultfile-mcp/archive/c37611d458a496fa6a062aba2762122fa07dfe5a.tar.gz vaultfile-mcp
 ```
 
 ### Cursor / Google Antigravity / Windsurf / Claude Desktop (`mcp_config.json`)
@@ -29,12 +29,17 @@ claude mcp add vaultfile -- npx -y --package=https://github.com/yonggunyoung/vau
       "command": "npx",
       "args": [
         "-y",
-        "--package=https://github.com/yonggunyoung/vaultfile-mcp/archive/2bfaa0d1f707839d6c9d28e215e9772f63d76fa9.tar.gz",
+        "--package=https://github.com/yonggunyoung/vaultfile-mcp/archive/c37611d458a496fa6a062aba2762122fa07dfe5a.tar.gz",
         "vaultfile-mcp"
       ]
     }
   }
 }
+```
+
+### Docker (Non-Root `node:22-alpine` · CI Verified)
+```bash
+docker build -t vaultfile-mcp . && docker run --rm -i vaultfile-mcp
 ```
 
 ---
@@ -68,9 +73,9 @@ Need visual PDF diffing, exact 100KB PDF compression, lossless iPhone GPS/EXIF r
 
 ---
 
-## 🔍 Glama MCP Server Listing & Online Testing
+## 🔍 Glama Grade A MCP Server Listing & Online Testing
 
-VaultFile MCP is officially listed on **[Glama MCP Servers](https://glama.ai/mcp/servers/yonggunyoung/vaultfile-mcp)**, where you can try it before installing locally:
+VaultFile MCP is officially inspected and **Rated A on [Glama MCP Servers](https://glama.ai/mcp/servers/yonggunyoung/vaultfile-mcp)** (`tool definitions: A`, `5 tools`, Docker deployable), where you can inspect or try it before installing locally:
 
 - Browse the server's 5 built-in tools and check its quality score on [Glama (`yonggunyoung/vaultfile-mcp`)](https://glama.ai/mcp/servers/yonggunyoung/vaultfile-mcp)
 - Test the server online using [MCP Inspector](https://glama.ai/mcp/inspector) (or locally via `npx @modelcontextprotocol/inspector node index.mjs`)
